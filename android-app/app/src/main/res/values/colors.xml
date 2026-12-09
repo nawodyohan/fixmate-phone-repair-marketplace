@@ -1,0 +1,10 @@
+<resources>
+    <!-- FixMate brand identity (see concept document, section 7). -->
+    <color name="ink">#FF1B2430</color>
+    <color name="copper">#FFC1743C</color>
+    <color name="teal">#FF2B6E68</color>
+    <color name="amber">#FFD98E2B</color>
+    <color name="alert_red">#FFBD4438</color>
+    <color name="paper">#FFEFF2EF</color>
+    <color name="white">#FFFFFFFF</color>
+</resources>

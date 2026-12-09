@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">FixMate</string>
+    <string name="app_tagline">What\'s wrong with your phone?</string>
+    <string name="app_subtitle">Diagnose. Estimate. Repair.</string>
+</resources>

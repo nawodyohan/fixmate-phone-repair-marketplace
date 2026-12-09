@@ -1,0 +1,303 @@
+# FixMate — Mobile Repair & Technician Finder
+
+> **Now runs on Supabase, with a phone app.** The web app and the Expo (Expo Go) mobile app share one
+> live database: add a repair in one and the other updates instantly.
+> Start with **SUPABASE-SETUP.md**. The sections below describe the original local-server version,
+> which still works offline (`VITE_DB_DRIVER=server`, `npm run seed`, `npm run dev:offline`).
+
+
+> **What's wrong with your phone?**
+> Diagnose. Estimate. Repair. Trusted technicians, nearby.
+
+FixMate is a two-sided marketplace for mobile phone repair. A customer describes
+the fault, sees a transparent cost estimate **before contacting anybody**, then
+compares quotations from verified technicians near them. Technicians get a
+steady stream of qualified leads; spare-part suppliers list stock that both
+sides can search.
+
+This repository contains the **web application** and its **API server**, plus
+the original **native Android build** in `android-app/`.
+
+
+## Screenshots
+
+![Home](images/home.png)
+
+| Diagnose | Technicians near you |
+|---|---|
+| ![Diagnose](images/diagnose.png) | ![Technicians](images/technicians.png) |
+
+| Spare parts | On a phone |
+|---|---|
+| ![Spare parts](images/parts.png) | <img src="images/mobile_home.png" width="260" alt="FixMate on a phone"> |
+
+**Tech stack:** React + TypeScript + Vite · Supabase (Postgres, auth, realtime) · Node.js API (no dependencies) · Expo (React Native) mobile app · Kotlin / Jetpack Compose Android app
+
+**Team project** · Author: **Nawod Yohan** · [LinkedIn](https://www.linkedin.com/in/nawod-yohan-mihiranga)
+
+---
+
+## 1. Quick start
+
+You need **Node.js 18.17 or newer** (`node --version` to check).
+
+```bash
+npm install        # installs React, Vite and TypeScript (first time only)
+npm run seed       # builds the demo database at server-data/db.json
+npm run dev        # starts the API on :5174 and the web app on :5173
+```
+
+Then open **http://localhost:5173**
+
+> The API server itself has **zero npm dependencies** — it runs on Node's own
+> `http` and `crypto` modules. The install is only for the React front end.
+
+### Demo accounts
+
+Every account uses the password **`fixmate123`**.
+
+| Role | Email | What you can see |
+|------|-------|------------------|
+| Customer | `methsara@example.com` | Diagnose flow, requests, quotation comparison, chat |
+| Technician | `fixpoint.mobile.care@example.com` | Leads, quotations, jobs, price list, ratings |
+| Supplier | `pettah.spare.centre@example.com` | Spare-part listings and stock |
+| Admin | `admin@fixmate.lk` | Verification, moderation, reports, platform overview |
+
+The sign-in page lists these and fills the form when you click one.
+
+### Other commands
+
+| Command | What it does |
+|---------|--------------|
+| `npm run dev` | API + web app together, with hot reload |
+| `npm run dev:web` | Web app only (expects the API on :5174) |
+| `npm run dev:server` | API only |
+| `npm run seed` | Creates the demo database if it does not exist |
+| `npm run reset` | Wipes and rebuilds the demo database |
+| `npm run build` | Type-checks and builds the production bundle into `dist/` |
+| `npm start` | Builds, then serves the app **and** API from `:5174` alone |
+
+---
+
+## 2. What is implemented
+
+Every module from the FixMate concept document:
+
+| § | Module | Where it lives |
+|---|--------|----------------|
+| 6.1 | User location (GPS or manual area) | Navbar area picker, `AppContext` |
+| 6.2 | Four-step diagnose flow | `src/pages/diagnose/Diagnose.tsx` |
+| 6.3 | Repair-cost estimation | `server/lib/estimate.mjs` |
+| 6.4 | Spare parts finder | `src/pages/parts/` |
+| 6.5 | Nearby technician finder, map + list | `src/pages/technicians/` |
+| 6.6 | Technician rating system (4 dimensions) | `TechnicianDetail.tsx`, `/api/technicians/:id/reviews` |
+| 6.7 | Repair request + quotation comparison | `src/pages/requests/` |
+| 6.8 | In-app chat, call, WhatsApp, maps | `src/pages/messages/`, profile actions |
+| 6.9 | Customer dashboard | `src/pages/dashboard/` |
+| 6.10 | Technician dashboard (separate interface) | `src/pages/technician/` |
+| 6.11 | Admin panel | `src/pages/admin/` |
+| — | Supplier interface | `src/pages/supplier/` |
+
+**Seeded with:** 9 brands, 37 phone models, 15 faults, 12 technicians across 5
+districts, 7 suppliers, 35 spare parts, 8 repair requests, 6 quotations and 18
+reviews — all using realistic Sri Lankan market prices in LKR.
+
+---
+
+## 3. How the cost estimate works
+
+The estimate is deliberately **transparent and reproducible** rather than a
+black box, because the whole promise of FixMate is an honest price up front.
+
+Each fault carries a base part cost and labour charge for a mid-tier handset.
+Three factors scale it:
+
+| Factor | Why | Range |
+|--------|-----|-------|
+| **Tier** | Flagship parts cost far more than budget parts | 0.72× – 1.85× |
+| **Brand** | Reflects local spare-part supply, not build quality | 0.90× – 1.35× |
+| **Age** | New handsets carry a premium while parts are scarce | 0.92× – 1.12× |
+
+Labour tracks handset complexity but much less steeply (45% of the part factor).
+The result is shown as a **band**, never a single figure, with a confidence
+label and the disclaimer required by the concept document:
+
+> *This is an estimated price. The final price may change after technician inspection.*
+
+See `server/lib/estimate.mjs` — the Kotlin version in `android-app/` uses the
+identical formula, so both builds quote the same price.
+
+---
+
+## 4. Project structure
+
+```
+FixMate/
+├── index.html                 Web app entry
+├── package.json               Scripts and front-end dependencies
+├── vite.config.ts             Dev server + /api proxy to :5174
+├── server.env                 API configuration (copy of server.env.example)
+│
+├── server/                    API server — no npm dependencies
+│   ├── index.mjs              All routes
+│   ├── seed.mjs               Builds the demo database
+│   ├── schema.sql             PostgreSQL schema for production
+│   ├── data/
+│   │   ├── catalog.mjs        Brands, models, faults, service areas
+│   │   └── people.mjs         Technicians, suppliers, parts, reviews
+│   └── lib/
+│       ├── auth.mjs           scrypt passwords, HS256 tokens
+│       ├── estimate.mjs       Cost-estimation engine
+│       ├── geo.mjs            Distance and ranking
+│       ├── http.mjs           Router, JSON, CORS, static files
+│       └── store.mjs          JSON-file storage layer
+│
+├── server-data/               Created at runtime (git-ignored)
+│   ├── db.json                The database
+│   └── uploads/               Photos attached to repair requests
+│
+├── src/                       React front end
+│   ├── App.tsx                Routes
+│   ├── index.css              Design system — all brand tokens live here
+│   ├── context/AppContext.tsx Session, catalogue, location, saved items
+│   ├── lib/api.ts             API client
+│   ├── components/            Layout, UI kit, icons, map
+│   ├── pages/                 One folder per area of the app
+│   ├── types/                 Shared TypeScript types
+│   └── utils/                 Formatting and async helpers
+│
+└── android-app/               Native Android build (Kotlin + Jetpack Compose)
+```
+
+---
+
+## 5. Design system
+
+The brand palette from section 7 of the concept document is defined once, as
+CSS custom properties at the top of `src/index.css`:
+
+| Token | Hex | Used for |
+|-------|-----|----------|
+| `--ink` | `#1B2430` | Primary text, dark panels, primary buttons |
+| `--copper` | `#C1743C` | Accent, primary actions, active states |
+| `--teal` | `#2B6E68` | Success, verified badges, links |
+| `--amber` | `#D98E2B` | Ratings, warnings |
+| `--red` | `#BD4438` | Alerts, destructive actions |
+| `--paper` | `#EFF2EF` | Page background |
+
+Change a value there and it propagates everywhere. The layout is responsive
+down to phone width, with the five-item bottom navigation bar (Home, Repairs,
+Parts, Technicians, Profile) appearing below 860px exactly as specified.
+
+---
+
+## 6. API reference
+
+All routes are under `/api`. Authenticated routes expect
+`Authorization: Bearer <token>`.
+
+### Auth
+| Method | Route | Notes |
+|--------|-------|-------|
+| `POST` | `/auth/register` | Creates a customer, technician or supplier |
+| `POST` | `/auth/login` | Returns a token and the user |
+| `GET` | `/auth/me` | Current user |
+| `PATCH` | `/auth/me` | Update name, phone, area or password |
+
+### Catalogue and estimate
+| Method | Route | Notes |
+|--------|-------|-------|
+| `GET` | `/catalog` | Brands, models, faults, areas, categories |
+| `POST` | `/estimate` | `{ problemId, modelId }` → estimate + suggested technicians and parts |
+
+### Technicians
+| Method | Route | Notes |
+|--------|-------|-------|
+| `GET` | `/technicians` | Filter by `category`, `q`, `minRating`, `maxPrice`, `maxDistance`, `available`, `verified`; sort by `distance`, `rating`, `price`, `experience` |
+| `GET` | `/technicians/:id` | Profile, reviews and rating breakdown |
+| `PATCH` | `/technicians/:id` | Technician edits their own profile; admin sets `verified` |
+| `POST` | `/technicians/:id/reviews` | Customer posts a 4-dimension review |
+
+### Parts and suppliers
+| Method | Route | Notes |
+|--------|-------|-------|
+| `GET` | `/parts` | Filter by `category`, `modelId`, `quality`, `inStock`, `maxPrice` |
+| `GET` | `/parts/:id` | Part, supplier and alternatives |
+| `GET` | `/suppliers` | All suppliers with part counts |
+| `GET`/`POST`/`PATCH`/`DELETE` | `/supplier/parts` | Supplier manages their own stock |
+
+### Requests, quotations, chat
+| Method | Route | Notes |
+|--------|-------|-------|
+| `GET`/`POST` | `/requests` | Role-scoped list; create a repair request |
+| `GET`/`PATCH` | `/requests/:id` | Detail with quotations; update status |
+| `POST` | `/requests/:id/quotations` | Technician quotes (one per request) |
+| `PATCH` | `/quotations/:id` | `accept`, `decline` or `withdraw` |
+| `GET` | `/technician/leads` | Open requests ranked by skill match and distance |
+| `GET` | `/technician/summary` | Stats, jobs, quotations, reviews |
+| `GET`/`POST` | `/messages`, `/messages/threads`, `/messages/:threadId` | In-app chat |
+| `GET`/`POST` | `/notifications`, `/favorites`, `/uploads` | Bell, saved items, photo upload |
+
+### Admin
+`GET /admin/overview`, `GET /admin/users`, `PATCH /admin/users/:id`,
+`GET /admin/reviews`, `PATCH /admin/reviews/:id`,
+`GET /admin/reports`, `PATCH /admin/reports/:id`
+
+---
+
+## 7. Moving to PostgreSQL
+
+The default storage driver keeps everything in one JSON file so the project
+runs with nothing to install. For a real deployment:
+
+```bash
+createdb fixmate
+psql fixmate -f server/schema.sql
+```
+
+Then set `DB_DRIVER=postgres` and `DATABASE_URL` in `server.env`. The schema
+mirrors the JSON structure one-to-one, including indexes on the columns the
+app filters by (`technicians.categories` GIN, `parts.compatible_models` GIN,
+`requests.status`).
+
+---
+
+## 8. Security notes
+
+- Passwords are hashed with **scrypt** and a per-user salt; they are never
+  stored or logged in plain text.
+- Sessions use **HS256 JSON Web Tokens** signed with a secret that is generated
+  on first boot and kept in `server-data/jwt.secret` (git-ignored).
+- Every write route checks both authentication *and* ownership — a technician
+  cannot edit another technician's profile, a supplier cannot touch another
+  supplier's stock, and only an admin can grant the verified badge.
+- Uploads are restricted to PNG, JPEG, WebP, GIF and MP4 under 8 MB.
+- This is a final-year project demo. Before any real deployment add rate
+  limiting, HTTPS, email verification and a proper secrets manager.
+
+---
+
+## 9. The Android build
+
+`android-app/` holds the original native version — Kotlin, Jetpack Compose with
+Material 3, Navigation Compose and ViewModel + StateFlow, package
+`com.example.fixmate`. Open that folder in Android Studio and run it.
+
+It implements the same modules against local mock data, and shares the exact
+cost-estimation formula with the server, so both quote identical prices.
+
+---
+
+## 10. Future roadmap
+
+From section 10 of the concept document, in the order they would be built:
+
+1. **Online payments** — commission per completed repair, held in escrow until
+   the customer confirms the work.
+2. **Formal technician verification** — document upload, NIC check and workshop
+   visit, replacing the current admin toggle.
+3. **In-app spare-part ordering** — the parts finder already has stock and
+   supplier data; this adds a cart and delivery.
+4. **Appointment booking** — technicians publish slots instead of free text.
+5. **AI fault diagnosis** — the photo and video that customers already attach to
+   a request become the input to an image model that suggests the fault.

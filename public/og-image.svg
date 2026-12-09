@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#EFF2EF"/>
+  <rect x="0" y="0" width="1200" height="8" fill="#C1743C"/>
+  <text x="80" y="250" font-family="Georgia, serif" font-size="78" fill="#1B2430">FixMate</text>
+  <text x="80" y="320" font-family="Helvetica, Arial, sans-serif" font-size="34" fill="#2B6E68">What's wrong with your phone?</text>
+  <text x="80" y="380" font-family="Helvetica, Arial, sans-serif" font-size="25" fill="#55606B">Diagnose. Estimate. Repair. Trusted technicians, nearby.</text>
+  <rect x="80" y="430" width="300" height="3" fill="#C1743C"/>
+</svg>
