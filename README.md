@@ -48,27 +48,136 @@ to install — type the code, and get a **view-only session**:
 **Why it matters:** the moment a person most needs a repair app is exactly when their phone is
 broken. Quick Login makes FixHub usable **at that moment**, from any phone, without risking the account.
 
-## Features
+## How it works (customer journey)
 
-- **Diagnose & estimate:** brand → model → problem → photos; price **range** with a confidence level.
-  12 brands, 108 models, 15 problems. Estimates improve from what customers actually paid.
-- **Nearby technicians:** live OpenStreetMap map, GPS or manual district/town, 3–50 km radius,
-  sort and filter, call / WhatsApp / chat / directions.
-- **Requests & quotations:** shops see the fault but **not the customer's name or address** until a
-  quote is accepted; side-by-side comparison; accepting one closes the rest.
-- **Repair tracking:** 8 forward-only stages with a timeline and automatic warranty date.
-- **Spare-parts shop:** 14 part types, quality grade (Original / OEM / High copy / Copy), cart,
-  checkout, order tracking; prices and stock computed in the database.
-- **Reviews:** 4 scores (quality, service, price, time), only after a completed job.
-- **Technician dashboard** (13 sections) and **Admin panel** (13 sections: verification, price book,
-  analytics, CSV / Google Sheet export).
-- Light / dark mode, phone-first, WCAG AA colours.
+1. **Pick the brand** (12 brands) → 2. **pick the model** (108 models) → 3. **pick what is wrong** (15 problems)
+4. Add a photo / video and notes → the **estimate appears immediately**
+5. See **verified technicians near you** on a live map
+6. **Post a repair request** — it reaches every verified shop nearby
+7. **Compare the quotations** that come back → 8. **accept one** (the others close automatically)
+9. **Track the repair** step by step → 10. **Rate the shop** on quality, service, price and time
+
+## Features explained
+
+### 1. Diagnosis and repair-cost estimate
+A four-step wizard: **brand → model → problem → photos / notes**. You can pick more than one problem.
+- The estimate is a **price range**, not one fake number, with the usual **repair time** in minutes.
+- It shows a **confidence level** (high / medium / low) and what it is based on.
+- The **most specific price wins**: exact model price → brand price → phone price-tier price.
+- **It learns:** after 3 or more real repairs of the same phone and fault are finished, what customers
+  actually paid is mixed into the estimate, so prices follow the real market.
+- 15 problems: display broken, touch not working, battery draining, not charging, charging port,
+  not powering on, boot loop, water damage, camera, speaker, microphone, network / SIM, software,
+  motherboard, other.
+
+### 2. Nearby technician finder
+- **Live map** with OpenStreetMap (free, no API key, no Google Maps bill).
+- Finds your place with **GPS**, or you choose **district and town** (all 26 districts, ~140 towns).
+- Search radius **3, 5, 10, 15, 25 or 50 km**. Distances are worked out **inside the database**
+  (haversine formula), not guessed in the browser.
+- **Sort** by distance, rating, lowest service charge, most repairs, or open now.
+- **Filter** by problem, brand, open now, home visit, pick-up, sells parts. Map view or list view.
+- Each **shop profile** shows: photo, owner, distance, town, rating, repairs done, years of experience,
+  service-charge range, warranty, brands repaired, opening hours and availability.
+- Buttons for **call, WhatsApp, in-app chat and directions**.
+
+### 3. Repair requests and quotations
+- A request holds the phone, problem, photos / video, location, preferred date and time, **service mode**
+  (go to the shop / technician comes to me / pick-up and delivery), a **budget limit** and the estimate shown.
+- **Privacy:** shops see the phone, fault, photos and town — **not** your name, phone number or address.
+  Your map position is rounded to about **1 km** until you accept a quotation.
+- Technicians reply with: total price, parts cost, labour cost, **part quality**, whether the part is in
+  stock, repair time, **warranty days** and when they can start.
+- Quotations are shown **side by side**, with the lowest price marked.
+- **Accepting one rejects the rest** automatically and creates the repair job.
+- A shop only sees **its own** quotation, never a competitor's price.
+
+### 4. Repair tracking
+- **8 stages:** accepted → phone received → diagnosing → waiting for parts → being repaired →
+  ready for pick-up → completed (or cancelled).
+- Stages only move **forward**; a shop cannot move a repair back.
+- Every change goes on a **timeline** the customer can see.
+- At the end the final price, parts used and warranty are saved, and the **warranty end date** is
+  calculated automatically.
+- The customer can cancel only **before work starts**.
+
+### 5. Spare-parts finder and shop
+- **14 part types:** display, battery, charging port, camera, speaker, microphone, back cover, frame,
+  motherboard, flex cable, SIM tray, tools, accessories, other.
+- Every part states its **quality grade** in plain words: **Original / OEM service pack / High copy / Copy**.
+- **Condition:** brand new / refurbished / taken from a working phone. Plus warranty days, stock count,
+  old price for discounts, and a **photo gallery**.
+- Filter by brand, model, part type, quality, condition, price and in stock.
+- **Cart, checkout and order tracking.** Payment: cash on delivery, bank transfer, or demo payment.
+- A cart with parts from several shops is split into **one order per shop** automatically.
+- Prices, delivery fee, totals and stock are all **calculated in the database**, so they can't be faked
+  from the browser.
+
+### 6. Ratings and reviews
+- 1–5 stars plus a written review, and **four separate scores**: repair quality, service quality,
+  price satisfaction, time taken.
+- A review is only possible after a **completed repair** or a **delivered order** — **one review per job**.
+- Marked **"verified customer"** by the database, not by the shop.
+- The shop's rating is **recalculated automatically**; a shop cannot edit its own rating.
+
+### 7. Communication
+- **In-app chat** between customer and shop, with live updates.
+- **Call** button, **WhatsApp** button with a ready-written first message, and **map directions**.
+- **Notification bell** for quotations, repair updates, approvals, messages and security events.
+- **Report** a shop: overcharged, poor repair, fake part, warranty not honoured, phone damaged, rude,
+  fake listing or fake review.
+
+### 8. Quick Login
+Use FixHub from a **borrowed phone** when your own screen is broken — see the
+[Quick Login section above](#-quick-login--the-most-important-idea-in-fixhub).
+
+### 9. Technician dashboard (13 sections)
+Overview, open job board, my quotations, repairs, my repair services, spare parts, parts orders,
+customers, messages, reviews, earnings, shop profile, availability and opening hours.
+- The **job board hides the customer** until a quotation is accepted.
+- Listing editor with **photo upload** for services and parts.
+- Analytics: **win rate**, average repair value, earnings chart, repairs by problem, best-selling parts.
+- Availability: accepting repairs / busy / closed. **Opening hours** per day ("Open until 7pm").
+- A **new shop is invisible** to customers until an admin verifies it.
+
+### 10. Admin panel (13 sections)
+Dashboard, users, technicians, spare parts, repair services, repair jobs, parts orders, phones and
+problems, **price book**, reviews, reports, analytics, data export.
+- **Shop verification** queue (verify / reject).
+- **Listing approval** queue, with a written reason the shop can see if rejected.
+- **Price book:** the reference prices every estimate uses — editable without touching code.
+- Phone brands, models and problems are **editable** from the panel.
+- **Analytics:** user and shop growth, repairs vs orders, platform volume, most reported problems,
+  phones that break most, demand by district, busiest shops.
+- **Export** any table to CSV or send it to a Google Sheet.
+
+### 11. Look and device support
+- **Light, dark and automatic** theme (follows the phone), with a toggle on every page.
+- **Phone-first** responsive design, notch / safe-area aware.
+- Form fields are **16 px on phones**, so iPhone Safari doesn't zoom in when you tap them.
+- All 21 text-colour pairs meet **WCAG AA** contrast in both themes.
 
 ## Security
 
-54 Row Level Security policies on 27 tables, 28 triggers, 49 database functions,
-**79 automated security tests** run as real customer, technician and admin users.
-Nobody can make themselves admin; shops cannot verify themselves or edit their own rating.
+Security lives **in the database**, never only in the page. The browser holds only the public key;
+every rule is enforced by PostgreSQL **Row Level Security**.
+
+- **54 RLS policies** on 27 tables, **28 triggers**, **49 database functions**.
+- Nobody can make themselves **admin** from the website.
+- Shops cannot verify themselves, write their own rating, or change their completed-repair count.
+- New listings are forced to **"pending"** and stay hidden until an admin approves them.
+- **Money is computed on the server:** `place_order()` reads real prices, adds delivery, lowers stock in the
+  same transaction, and gives stock back if an order is cancelled.
+- Repairs only move forward; the agreed price can't be changed after acceptance; a technician can't accept
+  their own quotation; an unverified shop can't quote.
+- Uploads are **folder-scoped**: a shop can only write into its own folder.
+- No SQL injection: all values are bound parameters.
+- **79 automated security tests**, run as real customer, technician and admin users — all passing.
+
+## Project size
+
+~19,600 lines of code · 27 tables · 48 app routes · 19 database calls for the app ·
+12 brands · 108 models · 15 problems · 75 price-book rows · 26 districts
 
 ## Tech stack
 
