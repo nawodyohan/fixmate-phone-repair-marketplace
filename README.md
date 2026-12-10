@@ -1,4 +1,89 @@
-# FixMate — Mobile Repair & Technician Finder
+# FixHub — Phone Repair Marketplace 🇱🇰
+
+**Diagnose. Estimate. Repair.** Know the fair price before you hand over your phone.
+
+### ▶ Live app: **[fixhub-rosy.vercel.app](https://fixhub-rosy.vercel.app)**
+
+![FixHub home](images/fixhub_home.png)
+
+## Why FixHub
+
+When a phone breaks, the owner has no information. FixHub fixes five gaps:
+
+| Problem | FixHub's answer |
+|---|---|
+| No idea what a repair should cost | An instant **price-range estimate**, before contacting anyone |
+| Can't tell a good technician from a bad one | Shops **verified by an admin**, rated only by real customers |
+| Genuine part or cheap copy? | Every spare part states its **quality grade and warranty** |
+| No accountability | Reviews only after a **finished job**, one per job, with four scores |
+| Walking shop to shop for quotes | One request reaches **every nearby verified shop**; quotations come back |
+
+## ⭐ Quick Login — the most important idea in FixHub
+
+<p align="center"><img src="images/fixhub_quick_login.jpg" width="720" alt="Quick login"></p>
+
+**The real problem:** your display is smashed and you are on the road. You **cannot read your own
+phone**, so "just open the app" is useless. Typing your e-mail and password into a stranger's phone
+is slow and risky.
+
+**FixHub's answer:** every customer gets a **Quick ID** like `FIX-7KQ2-9M4X` (no look-alike
+characters, so it can be read out over a call). On **any borrowed phone**, open the website — no app
+to install — type the code, and get a **view-only session**:
+
+| A quick session CAN | A quick session CANNOT |
+|---|---|
+| Find and map verified repair shops | Buy parts or place orders |
+| See your own repairs, quotations and history | Post, change or cancel a repair request |
+| See your saved shops | Accept or reject a quotation |
+| Chat with a repair shop | Change profile, phone number, address or password |
+
+**Why it is safe:**
+- Enforced by the **database (Row Level Security)**, not by hiding buttons — a quick session holds no
+  login token, so private tables refuse it.
+- Closes after **30 minutes** (owner can switch the timer off).
+- The owner gets a **notification** with the device type, and can change the ID or close all sessions at once.
+- **10 wrong tries in 10 minutes** and that code stops answering.
+- Messages are marked **"via quick login"**, so the shop knows the customer's screen is broken.
+
+**Why it matters:** the moment a person most needs a repair app is exactly when their phone is
+broken. Quick Login makes FixHub usable **at that moment**, from any phone, without risking the account.
+
+## Features
+
+- **Diagnose & estimate:** brand → model → problem → photos; price **range** with a confidence level.
+  12 brands, 108 models, 15 problems. Estimates improve from what customers actually paid.
+- **Nearby technicians:** live OpenStreetMap map, GPS or manual district/town, 3–50 km radius,
+  sort and filter, call / WhatsApp / chat / directions.
+- **Requests & quotations:** shops see the fault but **not the customer's name or address** until a
+  quote is accepted; side-by-side comparison; accepting one closes the rest.
+- **Repair tracking:** 8 forward-only stages with a timeline and automatic warranty date.
+- **Spare-parts shop:** 14 part types, quality grade (Original / OEM / High copy / Copy), cart,
+  checkout, order tracking; prices and stock computed in the database.
+- **Reviews:** 4 scores (quality, service, price, time), only after a completed job.
+- **Technician dashboard** (13 sections) and **Admin panel** (13 sections: verification, price book,
+  analytics, CSV / Google Sheet export).
+- Light / dark mode, phone-first, WCAG AA colours.
+
+## Security
+
+54 Row Level Security policies on 27 tables, 28 triggers, 49 database functions,
+**79 automated security tests** run as real customer, technician and admin users.
+Nobody can make themselves admin; shops cannot verify themselves or edit their own rating.
+
+## Tech stack
+
+React · TypeScript · Vite · Tailwind CSS · React Router · Leaflet + OpenStreetMap ·
+**Supabase** (PostgreSQL, Auth, Storage, Realtime) · Vercel
+
+<p align="center"><img src="images/fixhub_mobile.png" width="260" alt="FixHub on a phone"></p>
+
+---
+
+## About this repository
+
+This repository holds the **Supabase build of the project** (web app, API server, Expo mobile app
+and the native Android app). It was first named *FixMate*, so some code and screens below still use
+that name.
 
 > **Now runs on Supabase, with a phone app.** The web app and the Expo (Expo Go) mobile app share one
 > live database: add a repair in one and the other updates instantly.
