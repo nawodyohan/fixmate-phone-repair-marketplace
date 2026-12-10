@@ -19,7 +19,34 @@ This repository contains the **web application** and its **API server**, plus
 the original **native Android build** in `android-app/`.
 
 
-## Screenshots
+## 📱 Android app (Kotlin + Jetpack Compose)
+
+The main FixMate app is a **native Android app** in [`android-app/`](android-app/):
+Kotlin, Jetpack Compose (Material 3), Navigation Compose, ViewModel + StateFlow.
+One app holds **three interfaces**: Customer, Technician dashboard and Admin panel.
+
+| Feature | Where it lives |
+|---|---|
+| Location detection and nearby ranking | `ui/screens/profile/`, location bar on Home |
+| Diagnose flow: brand → model → problem → photos / notes (9 brands, 38 models, 15 faults) | `ui/screens/diagnose/` |
+| Repair-cost estimate with part / labour split and a price range | `domain/EstimateEngine.kt` |
+| Spare-parts finder (12 categories, suppliers, stock) | `ui/screens/parts/` |
+| Technician finder: map view, list view, sort and filters | `ui/screens/technicians/` |
+| Repair requests and side-by-side quotation comparison | `ui/screens/requests/` |
+| Star ratings with sub-scores and reviews | `RateRepairScreen` |
+| In-app chat, call / WhatsApp / navigate | `ui/screens/chat/` |
+| Technician dashboard: leads, quotations, jobs, earnings | `ui/screens/technician/` |
+| Admin panel: users, verification, catalogue, cost ranges, reports | `ui/screens/admin/` |
+
+**Cost estimate:** `part = base × tier × brand × model-year`,
+`labour = base × (1 + (factor − 1) × 0.45)`, shown as a range with the note
+*"This is an estimated price. The final price may change after technician inspection."*
+
+**Open it:** Android Studio → File ▸ Open → `android-app` → let Gradle sync → Run
+(Android 8.0 / API 26+). Kotlin 2.0.21, AGP 8.7.2, compileSdk 35.
+Full details: [`android-app/README.md`](android-app/README.md).
+
+## Web app screenshots
 
 ![Home](images/home.png)
 
