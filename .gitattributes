@@ -1,0 +1,2 @@
+# The main FixHub app is the React + TypeScript web app; count the Android demo separately
+android-app/** linguist-vendored
