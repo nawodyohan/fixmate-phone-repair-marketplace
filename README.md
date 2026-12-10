@@ -4,7 +4,7 @@
 
 ### ▶ Live app: **[fixhub-rosy.vercel.app](https://fixhub-rosy.vercel.app)**
 
-![FixHub home](images/fixhub_home.png)
+![FixHub home](images/fixhub_home.jpg)
 
 ## Why FixHub
 
@@ -75,7 +75,7 @@ Nobody can make themselves admin; shops cannot verify themselves or edit their o
 React · TypeScript · Vite · Tailwind CSS · React Router · Leaflet + OpenStreetMap ·
 **Supabase** (PostgreSQL, Auth, Storage, Realtime) · Vercel
 
-<p align="center"><img src="images/fixhub_mobile.png" width="260" alt="FixHub on a phone"></p>
+<p align="center"><img src="images/fixhub_mobile.jpg" width="260" alt="FixHub on a phone"></p>
 
 ---
 
